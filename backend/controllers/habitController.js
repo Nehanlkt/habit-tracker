@@ -62,7 +62,7 @@ const getHabits = async (req, res) => {
 // ─── POST /api/habits ─────────────────────────────────────────────────────────
 const createHabit = async (req, res) => {
   try {
-    const { title, description, category } = req.body;
+    const { title, description, category, reminderTime } = req.body;
 
     if (!title) return res.status(400).json({ message: 'Title is required' });
 
@@ -71,6 +71,7 @@ const createHabit = async (req, res) => {
       title,
       description,
       category: category || 'Other',
+      reminderTime: reminderTime || '',
     });
 
     res.status(201).json({ ...habit.toObject(), streak: 0, completedToday: false });
@@ -85,10 +86,11 @@ const updateHabit = async (req, res) => {
     const habit = await Habit.findOne({ _id: req.params.id, userId: req.user._id });
     if (!habit) return res.status(404).json({ message: 'Habit not found' });
 
-    const { title, description, category } = req.body;
-    if (title)       habit.title       = title;
-    if (description !== undefined) habit.description = description;
-    if (category)    habit.category    = category;
+    const { title, description, category, reminderTime } = req.body;
+    if (title)                      habit.title        = title;
+    if (description !== undefined)  habit.description  = description;
+    if (category)                   habit.category     = category;
+    if (reminderTime !== undefined) habit.reminderTime = reminderTime;
 
     await habit.save();
     res.json(habit);

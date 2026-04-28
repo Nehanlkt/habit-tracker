@@ -1,13 +1,15 @@
 // src/pages/Dashboard.jsx
-// Main protected page — shows stats, weekly chart, habit list, and filters.
+// Main protected page — shows stats, weekly chart, gamification, reminders, and habit list.
 
 import { useEffect, useState, useMemo } from 'react';
 import { useHabits } from '../context/HabitContext';
-import Navbar      from '../components/Navbar';
-import HabitList   from '../components/HabitList';
-import HabitForm   from '../components/HabitForm';
-import Filters     from '../components/Filters';
-import WeeklyChart from '../components/WeeklyChart';
+import Navbar             from '../components/Navbar';
+import HabitList          from '../components/HabitList';
+import HabitForm          from '../components/HabitForm';
+import Filters            from '../components/Filters';
+import WeeklyChart        from '../components/WeeklyChart';
+import GamificationPanel  from '../components/GamificationPanel';
+import RemindersPanel     from '../components/RemindersPanel';
 
 const Dashboard = () => {
   const { habits, stats, loading, fetchHabits, fetchStats, fetchWeekly } = useHabits();
@@ -39,7 +41,7 @@ const Dashboard = () => {
       <Navbar />
 
       <main className="dashboard-main">
-        {/* ── Stats Cards ─────────────────────────────────────────────── */}
+        {/* ── Stats Cards (now 4 cards) ────────────────────────────────── */}
         <section className="stats-grid">
           <div className="stat-card purple">
             <div className="stat-icon">📋</div>
@@ -63,15 +65,29 @@ const Dashboard = () => {
               <span className="stat-value">{stats.progressPercent}%</span>
               <span className="stat-label">Today's Progress</span>
             </div>
-            {/* Progress bar */}
             <div className="progress-bar-container">
               <div className="progress-bar" style={{ width: `${stats.progressPercent}%` }} />
             </div>
           </div>
+
+          {/* Points stat card */}
+          <div className="stat-card gold">
+            <div className="stat-icon">⭐</div>
+            <div className="stat-info">
+              <span className="stat-value">{stats?.gamification?.points ?? 0}</span>
+              <span className="stat-label">Total Points</span>
+            </div>
+          </div>
         </section>
 
-        {/* ── Weekly Chart ─────────────────────────────────────────────── */}
-        <WeeklyChart />
+        {/* ── Middle Row: Chart  +  Gamification / Reminders sidebar ─────── */}
+        <div className="middle-row">
+          <WeeklyChart />
+          <div className="side-panels">
+            <GamificationPanel />
+            <RemindersPanel />
+          </div>
+        </div>
 
         {/* ── Habits Header ────────────────────────────────────────────── */}
         <div className="habits-header">

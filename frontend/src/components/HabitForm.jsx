@@ -13,9 +13,10 @@ const HabitForm = ({ onClose, editHabit }) => {
   const { createHabit, updateHabit } = useHabits();
 
   const [form, setForm] = useState({
-    title:       editHabit?.title       || '',
-    description: editHabit?.description || '',
-    category:    editHabit?.category    || 'Other',
+    title:        editHabit?.title        || '',
+    description:  editHabit?.description  || '',
+    category:     editHabit?.category     || 'Other',
+    reminderTime: editHabit?.reminderTime || '',
   });
   const [error, setError]     = useState('');
   const [loading, setLoading] = useState(false);
@@ -90,6 +91,21 @@ const HabitForm = ({ onClose, editHabit }) => {
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="reminderTime">⏰ Reminder Time <span className="label-optional">(optional)</span></label>
+            <input
+              id="reminderTime"
+              name="reminderTime"
+              type="time"
+              value={form.reminderTime}
+              onChange={handleChange}
+              className="form-input"
+            />
+            {form.reminderTime && (
+              <span className="reminder-preview">Reminder set for {form.reminderTime}</span>
+            )}
           </div>
 
           <div className="form-actions">

@@ -62,9 +62,21 @@ const HabitList = ({ habits }) => {
               )}
             </div>
 
-            {/* Streak */}
-            <div className="streak-badge">
-              🔥 {habit.streak} day{habit.streak !== 1 ? 's' : ''} streak
+            {/* Streak + Reminder row */}
+            <div className="card-meta-row">
+              <div className="streak-badge">
+                🔥 {habit.streak} day{habit.streak !== 1 ? 's' : ''} streak
+              </div>
+              {habit.reminderTime && (
+                <div className="card-reminder-badge">
+                  ⏰ {habit.reminderTime}
+                </div>
+              )}
+            </div>
+
+            {/* Points earned chip */}
+            <div className="card-points">
+              ⭐ +10 pts per completion
             </div>
 
             {/* Actions */}

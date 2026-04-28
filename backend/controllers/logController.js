@@ -75,7 +75,7 @@ const getWeeklyLogs = async (req, res) => {
 };
 
 // ─── GET /api/logs/dashboard ──────────────────────────────────────────────────
-// Returns quick stats for the Dashboard cards
+// Returns quick stats + gamification data for the Dashboard
 const getDashboardStats = async (req, res) => {
   try {
     const today = todayStr();
@@ -92,7 +92,46 @@ const getDashboardStats = async (req, res) => {
     // Progress percentage (avoid division by zero)
     const progressPercent = totalHabits > 0 ? Math.round((completedToday / totalHabits) * 100) : 0;
 
-    res.json({ totalHabits, completedToday, progressPercent });
+    // ── Gamification ─────────────────────────────────────────────────────────
+    // Points: every habit completion = 10 points
+    const totalLogs = await HabitLog.countDocuments({ userId: req.user._id });
+    const points    = totalLogs * 10;
+
+    // Level system
+    const LEVELS = [
+      { name: 'Beginner',  emoji: '🌱', min: 0,    max: 99   },
+      { name: 'Explorer',  emoji: '🚀', min: 100,  max: 249  },
+      { name: 'Warrior',   emoji: '⚔️', min: 250,  max: 499  },
+      { name: 'Champion',  emoji: '🏆', min: 500,  max: 999  },
+      { name: 'Legend',    emoji: '👑', min: 1000, max: Infinity },
+    ];
+    const currentLevel = LEVELS.find((l) => points >= l.min && points <= l.max) || LEVELS[0];
+    const nextLevel    = LEVELS[LEVELS.indexOf(currentLevel) + 1] || null;
+    const pointsToNext = nextLevel ? nextLevel.min - points : 0;
+
+    // Badge system — check achievements dynamically
+    const habits = await Habit.find({ userId: req.user._id, isActive: true });
+    const badges = [];
+
+    // Badge 1: First Step — created at least 1 habit
+    if (totalHabits >= 1) badges.push({ id: 'first_step', name: 'First Step', emoji: '🎯', desc: 'Created your first habit' });
+
+    // Badge 2: On Fire — completed at least 1 habit ever
+    if (totalLogs >= 1) badges.push({ id: 'on_fire', name: 'On Fire', emoji: '🔥', desc: 'Completed a habit!' });
+
+    // Badge 3: Consistent — 10+ total completions
+    if (totalLogs >= 10) badges.push({ id: 'consistent', name: 'Consistent', emoji: '💎', desc: '10+ total completions' });
+
+    // Badge 4: Centurion — 100+ points
+    if (points >= 100) badges.push({ id: 'centurion', name: 'Centurion', emoji: '💯', desc: '100+ points earned' });
+
+    // Badge 5: Power User — 5+ active habits
+    if (totalHabits >= 5) badges.push({ id: 'power_user', name: 'Power User', emoji: '⚡', desc: '5+ habits created' });
+
+    res.json({
+      totalHabits, completedToday, progressPercent,
+      gamification: { points, currentLevel, nextLevel, pointsToNext, badges },
+    });
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
   }

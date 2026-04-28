@@ -27,6 +27,12 @@ const HabitSchema = new mongoose.Schema(
       default: 'Other',
       trim: true,
     },
+    // Optional reminder time stored as "HH:MM" string (e.g. "18:00")
+    reminderTime: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     // Computed on each request — not stored, calculated from HabitLogs
     // streak: Number  ← derived field, returned by controller
     isActive: {
